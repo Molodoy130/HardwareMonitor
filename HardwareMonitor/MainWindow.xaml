@@ -1,0 +1,286 @@
+﻿<Window x:Class="HardwareMonitor.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:HardwareMonitor.ViewModels"
+        Title="Hardware Monitor"
+        Height="720"
+        Width="1100"
+        Background="#1E1E1E"
+        Foreground="White"
+        FontFamily="Segoe UI">
+
+    <Window.Resources>
+
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+
+        <!-- Button Style -->
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="#2D2D30"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+
+        <!-- ProgressBar Style -->
+        <Style TargetType="ProgressBar">
+            <Setter Property="Height" Value="20"/>
+            <Setter Property="Margin" Value="0,10"/>
+        </Style>
+
+        <!-- DataGrid Style -->
+        <Style TargetType="DataGrid">
+            <Setter Property="Background" Value="#2D2D30"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="RowBackground" Value="#1E1E1E"/>
+            <Setter Property="AlternatingRowBackground" Value="#252526"/>
+            <Setter Property="GridLinesVisibility" Value="None"/>
+        </Style>
+
+    </Window.Resources>
+
+    <Window.DataContext>
+        <vm:MainViewModel/>
+    </Window.DataContext>
+
+    <Grid>
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition/>
+            <RowDefinition Height="35"/>
+        </Grid.RowDefinitions>
+
+        <!-- Верхняя панель -->
+        <StackPanel Orientation="Horizontal" Margin="15">
+            <Button Content="Обновить" Command="{Binding RefreshCommand}"/>
+            <Button Content="Экспорт TXT" Command="{Binding ExportTxtCommand}"/>
+            <Button Content="Экспорт CSV" Command="{Binding ExportCsvCommand}"/>
+            <Button Content="Экспорт JSON" Command="{Binding ExportJsonCommand}"/>
+        </StackPanel>
+
+        <!-- Основной контент -->
+        <TabControl Grid.Row="1" Margin="15">
+
+            <!-- CPU -->
+            <TabItem Header="Процессор">
+                <StackPanel Margin="15">
+
+                    <TextBlock Text="{Binding CpuInfo.Name}"
+                               FontSize="18"
+                               FontWeight="Bold"/>
+
+                    <ProgressBar Maximum="100"
+                                 Value="{Binding CpuInfo.LoadPercentage}"/>
+
+                    <TextBlock Text="{Binding CpuInfo.LoadPercentage,
+                               StringFormat=Загрузка: {0:F1}%}"/>
+
+                    <!-- CPU Graph -->
+                    <Border Background="#2D2D30"
+                            CornerRadius="10"
+                            Padding="10"
+                            Margin="0,15,0,0">
+                        <ItemsControl ItemsSource="{Binding CpuHistory}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal"
+                                                VerticalAlignment="Bottom"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Rectangle Width="6"
+                                               Height="{Binding}"
+                                               Fill="LimeGreen"
+                                               Margin="2"
+                                               VerticalAlignment="Bottom"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Border>
+
+                </StackPanel>
+            </TabItem>
+
+            <!-- MEMORY -->
+            <TabItem Header="Память">
+                <StackPanel Margin="15">
+
+                    <ProgressBar Maximum="100"
+                                 Value="{Binding MemoryInfo.UsagePercentage}"/>
+
+                    <TextBlock Text="{Binding MemoryInfo.UsagePercentage,
+                               StringFormat=Использование: {0:F1}%}"/>
+
+                    <TextBlock Text="{Binding MemoryInfo.TotalMemoryGB,
+                               StringFormat=Всего: {0:F1} ГБ}"/>
+
+                    <TextBlock Text="{Binding MemoryInfo.AvailableMemoryGB,
+                               StringFormat=Свободно: {0:F1} ГБ}"/>
+
+                    <!-- Memory Graph -->
+                    <Border Background="#2D2D30"
+                            CornerRadius="10"
+                            Padding="10"
+                            Margin="0,15,0,0">
+                        <ItemsControl ItemsSource="{Binding MemoryHistory}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal"
+                                                VerticalAlignment="Bottom"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Rectangle Width="6"
+                                               Height="{Binding}"
+                                               Fill="Orange"
+                                               Margin="2"
+                                               VerticalAlignment="Bottom"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Border>
+
+                </StackPanel>
+            </TabItem>
+
+            <!-- DISKS -->
+            <TabItem Header="Диски">
+                <StackPanel Margin="10">
+
+                    <!-- Disk Graph -->
+                    <Border Background="#2D2D30"
+                            CornerRadius="10"
+                            Padding="10"
+                            Margin="0,0,0,10">
+                        <ItemsControl ItemsSource="{Binding DiskHistory}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal"
+                                                VerticalAlignment="Bottom"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Rectangle Width="6"
+                                               Height="{Binding}"
+                                               Fill="DeepSkyBlue"
+                                               Margin="2"
+                                               VerticalAlignment="Bottom"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Border>
+
+                    <DataGrid ItemsSource="{Binding Disks}"
+                              AutoGenerateColumns="True"/>
+                </StackPanel>
+            </TabItem>
+
+            <!-- GPU -->
+            <TabItem Header="Видеокарта">
+                <StackPanel Margin="15">
+
+                    <TextBlock Text="{Binding GpuInfo.Name}"
+                               FontSize="16"
+                               FontWeight="Bold"/>
+
+                    <TextBlock Text="{Binding GpuInfo.DriverVersion,
+                               StringFormat=Драйвер: {0}}"/>
+
+                    <TextBlock Text="{Binding GpuInfo.VideoProcessor,
+                               StringFormat=Процессор: {0}}"/>
+
+                    <TextBlock Text="{Binding GpuInfo.AdapterRamGB,
+                               StringFormat=Видеопамять: {0:F1} ГБ}"/>
+
+                    <!-- GPU Graph -->
+                    <Border Background="#2D2D30"
+                            CornerRadius="10"
+                            Padding="10"
+                            Margin="0,15,0,0">
+                        <ItemsControl ItemsSource="{Binding GpuHistory}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal"
+                                                VerticalAlignment="Bottom"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Rectangle Width="6"
+                                               Height="{Binding}"
+                                               Fill="Violet"
+                                               Margin="2"
+                                               VerticalAlignment="Bottom"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Border>
+
+                </StackPanel>
+            </TabItem>
+
+            <!-- NETWORK -->
+            <TabItem Header="Сеть">
+                <StackPanel Margin="10">
+
+                    <!-- Network Graph -->
+                    <Border Background="#2D2D30"
+                            CornerRadius="10"
+                            Padding="10"
+                            Margin="0,0,0,10">
+                        <ItemsControl ItemsSource="{Binding NetworkHistory}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal"
+                                                VerticalAlignment="Bottom"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Rectangle Width="6"
+                                               Height="{Binding}"
+                                               Fill="LightGreen"
+                                               Margin="2"
+                                               VerticalAlignment="Bottom"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Border>
+
+                    <DataGrid ItemsSource="{Binding NetworkAdapters}"
+                              AutoGenerateColumns="True"/>
+                </StackPanel>
+            </TabItem>
+
+        </TabControl>
+
+        <!-- Нижний индикатор обновления -->
+        <Border Grid.Row="2"
+                Background="#AA000000"
+                Visibility="{Binding IsUpdating,
+                             Converter={StaticResource BooleanToVisibilityConverter}}">
+
+            <StackPanel Orientation="Horizontal"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center">
+
+                <ProgressBar IsIndeterminate="True"
+                             Width="150"
+                             Height="15"
+                             Margin="10,0"/>
+
+                <TextBlock Text="Обновление данных..."
+                           VerticalAlignment="Center"
+                           FontWeight="Bold"
+                           Margin="10,0"/>
+            </StackPanel>
+        </Border>
+
+    </Grid>
+
+</Window>
